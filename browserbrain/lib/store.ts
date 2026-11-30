@@ -33,7 +33,10 @@ const LOCAL_DIR = join(process.cwd(), ".brain");
 
 function isFeatureFlagError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /sandbox_volumes|feature flag/i.test(msg);
+  if (/sandbox_volumes|feature flag/i.test(msg)) return true;
+  // The API reports a missing flag as 403 "Sandbox volumes are not enabled for your team."
+  const status = (err as { statusCode?: unknown } | null)?.statusCode;
+  return status === 403 && /sandbox volumes .*not enabled/i.test(msg);
 }
 
 function localBackend(): Backend {
