@@ -219,7 +219,7 @@ export async function POST(request: NextRequest) {
     const candidates = articleItems
       .map((it) => {
         const url: string = it?.url || it?.requestUrl || '';
-        const md: string = it?.data?.markdown || '';
+        const md: string = it?.markdown || it?.data?.markdown || '';
         return { url, md };
       })
       .filter((x) => x.url && x.md && x.md.length > 200)
