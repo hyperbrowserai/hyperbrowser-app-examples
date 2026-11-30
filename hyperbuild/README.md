@@ -24,7 +24,7 @@ Required env vars:
 ```bash
 HYPERBROWSER_API_KEY=sk_live_...
 OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-5-nano
+OPENAI_MODEL=gpt-6-luna
 ```
 
 ## Growth use-case
