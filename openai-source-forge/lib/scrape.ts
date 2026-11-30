@@ -72,8 +72,13 @@ export async function scrapeSearchResults(
         continue
       }
       
+      if (isGoogleBlockPage(searchResult.data.html)) {
+        onLog?.(`⚠️ Google returned a CAPTCHA/verification page for: ${searchQuery}`)
+        continue
+      }
+      
       // Extract search result links from HTML
-      const searchResults = extractSearchResults(searchResult.data.html)
+      const searchResults = await extractSearchResults(searchResult.data.html)
       onLog?.(`📋 Found ${searchResults.length} search results`)
       
       // Process each search result (limit to 2 per query)
@@ -142,7 +147,39 @@ export async function scrapeSearchResults(
   }
 }
 
-function extractSearchResults(html: string): Array<{ url: string; title: string; snippet: string }> {
+export function isGoogleBlockPage(html: string): boolean {
+  return /g-recaptcha|id="captcha-form"|unusual traffic from your computer|Verifying your request/i.test(html)
+}
+
+// Google result anchors point at https://www.google.com/goto?url=<opaque token> (older
+// markup used /url?q=<target>). The goto token can't be decoded locally; the target is
+// only exposed by the redirect's Location header. Non-Google links are returned as-is.
+export async function resolveGoogleResultUrl(href: string): Promise<string | null> {
+  let parsed: URL
+  try {
+    parsed = new URL(href.replace(/&amp;/g, '&'), 'https://www.google.com')
+  } catch {
+    return null
+  }
+  if (!/^(www\.)?google(\.[a-z]{2,3}){1,2}$/i.test(parsed.hostname)) return href
+
+  if (parsed.pathname === '/url') {
+    const target = parsed.searchParams.get('q') || parsed.searchParams.get('url')
+    return target && /^https?:\/\//i.test(target) ? target : null
+  }
+  if (parsed.pathname === '/goto') {
+    try {
+      const res = await fetch(parsed.toString(), { redirect: 'manual', signal: AbortSignal.timeout(10000) })
+      const location = res.headers.get('location')
+      return location && /^https?:\/\//i.test(location) ? location : null
+    } catch {
+      return null
+    }
+  }
+  return href
+}
+
+async function extractSearchResults(html: string): Promise<Array<{ url: string; title: string; snippet: string }>> {
   const results: Array<{ url: string; title: string; snippet: string }> = []
   
   try {
@@ -154,12 +191,12 @@ function extractSearchResults(html: string): Array<{ url: string; title: string;
     let linkMatch
     const links: Array<{ url: string; title: string }> = []
     
-    while ((linkMatch = linkRegex.exec(html)) !== null) {
-      const url = linkMatch[1]
+    while ((linkMatch = linkRegex.exec(html)) !== null && links.length < 5) {
+      const url = await resolveGoogleResultUrl(linkMatch[1])
       const title = linkMatch[2]
       
       // Filter out Google internal links
-      if (url.startsWith('http') && !url.includes('google.com') && !url.includes('youtube.com')) {
+      if (url && url.startsWith('http') && !url.includes('google.com') && !url.includes('youtube.com')) {
         links.push({ url, title })
       }
     }
