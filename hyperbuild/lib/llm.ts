@@ -45,7 +45,6 @@ For the user's idea "${idea}", create a workflow that includes a detailed LLM in
 Remember: The LLM node MUST include a specific "instruction" field that tells the AI exactly what to do with the scraped content.`;
   const resp = await openai.chat.completions.create({
     model: process.env.OPENAI_MODEL || "gpt-5-nano",
-    temperature: 0.1,
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
@@ -76,7 +75,6 @@ export async function runDeterministicLLM(input: string, instruction?: string): 
   const sys = instruction || "Summarize the input precisely in 5 bullet points. Keep neutral tone.";
   const resp = await openai.chat.completions.create({
     model: process.env.OPENAI_MODEL || "gpt-5-nano",
-    temperature: 0.1,
     messages: [
       { role: "system", content: sys },
       { role: "user", content: input.slice(0, 6000) },
