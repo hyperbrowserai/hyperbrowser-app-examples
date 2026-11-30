@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
     // Generate a response using OpenAI
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
       messages: [
         {
           role: 'system',
@@ -34,9 +34,11 @@ Your responses should be:
           content: `I have gathered the following information from multiple websites:\n\n${formattedContent}\n\nBased on this data, please answer: ${message}`
         }
       ],
-      temperature: 0.7,
-      // Using max_completion_tokens instead of max_tokens as per error message
-      max_completion_tokens: 1000
+      // gpt-6-luna only accepts the default temperature, and reasoning tokens count against
+      // max_completion_tokens, so reasoning is off to keep the whole budget for the answer.
+      // The API accepts 'none', but the openai v5 types don't list it.
+      reasoning_effort: 'none' as unknown as OpenAI.ReasoningEffort,
+      max_completion_tokens: 2000
     });
 
     return NextResponse.json({ 
