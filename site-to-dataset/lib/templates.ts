@@ -4,7 +4,6 @@ export interface QATemplate {
   description: string;
   systemPrompt: string;
   userPrompt: string;
-  temperature: number;
   icon: string;
 }
 
@@ -14,7 +13,6 @@ export const QA_TEMPLATES: QATemplate[] = [
     name: 'General Documentation',
     description: 'Balanced questions for general documentation and articles',
     icon: '📚',
-    temperature: 0.3,
     systemPrompt: `You are an expert at creating high-quality question-answer pairs for LLM fine-tuning datasets. Your goal is to generate training data that will teach language models to be helpful, accurate, and informative.
 
 QUALITY GUIDELINES:
@@ -47,7 +45,6 @@ Content: "{{CONTENT}}"`
     name: 'API Documentation',
     description: 'Technical questions focused on API usage, endpoints, and parameters',
     icon: '🔌',
-    temperature: 0.2,
     systemPrompt: `You are an expert at creating technical question-answer pairs for API documentation training datasets. Focus on practical implementation details and developer use cases.
 
 TECHNICAL FOCUS:
@@ -80,7 +77,6 @@ Content: "{{CONTENT}}"`
     name: 'Tutorial & Guides',
     description: 'Step-by-step learning questions for educational content',
     icon: '🎓',
-    temperature: 0.4,
     systemPrompt: `You are an expert at creating educational question-answer pairs for tutorial and guide content. Focus on learning progression and practical skills.
 
 EDUCATIONAL FOCUS:
@@ -113,7 +109,6 @@ Content: "{{CONTENT}}"`
     name: 'Troubleshooting & Support',
     description: 'Problem-solving questions for error handling and debugging',
     icon: '🔧',
-    temperature: 0.3,
     systemPrompt: `You are an expert at creating troubleshooting question-answer pairs for support and debugging scenarios. Focus on problem identification and solution steps.
 
 TROUBLESHOOTING FOCUS:
@@ -146,7 +141,6 @@ Content: "{{CONTENT}}"`
     name: 'Concepts & Theory',
     description: 'Conceptual questions for understanding principles and theory',
     icon: '💡',
-    temperature: 0.5,
     systemPrompt: `You are an expert at creating conceptual question-answer pairs that help users understand underlying principles, theories, and abstract concepts.
 
 CONCEPTUAL FOCUS:

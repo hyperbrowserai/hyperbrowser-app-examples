@@ -22,7 +22,7 @@ Transform entire documentation sites into premium LLM datasets in minutes. The m
 ### 🎨 **Smart Q/A Generation**
 - **5 specialized templates**: General, API Docs, Tutorials, Troubleshooting, Concepts
 - **Content-aware prompting** optimized for different documentation types
-- **GPT-5-nano powered** generation with customizable temperature settings
+- **GPT-6-luna powered** generation
 - **Real-time streaming** with individual Q/A pairs appearing as they're generated
 
 ### ⭐ **Quality Control**

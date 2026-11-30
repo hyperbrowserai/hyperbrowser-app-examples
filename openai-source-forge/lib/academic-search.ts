@@ -1,5 +1,5 @@
 import { Hyperbrowser } from '@hyperbrowser/sdk'
-import { ScrapedSource } from './scrape'
+import { ScrapedSource, resolveGoogleResultUrl } from './scrape'
 
 async function searchGoogleScholarDirect(
   query: string,
@@ -133,7 +133,7 @@ async function searchGoogleScholarDirect(
         })
         
         if (fallbackResult.data?.html) {
-          const fallbackResults = extractAcademicResults(fallbackResult.data.html)
+          const fallbackResults = await extractAcademicResults(fallbackResult.data.html)
           onLog?.(`📋 Found ${fallbackResults.length} fallback Scholar results`)
           
           for (let k = 0; k < Math.min(2, fallbackResults.length); k++) {
@@ -323,7 +323,7 @@ export async function scrapeAcademicSources(
       }
       
       // Extract academic search results
-      const academicResults = extractAcademicResults(searchResult.data.html)
+      const academicResults = await extractAcademicResults(searchResult.data.html)
       onLog?.(`📋 Found ${academicResults.length} database sources`)
       
       // Process each academic result (limit to 2 per query)
@@ -381,7 +381,7 @@ export async function scrapeAcademicSources(
   return sources
 }
 
-function extractAcademicResults(html: string): Array<{ url: string; title: string; snippet: string }> {
+async function extractAcademicResults(html: string): Promise<Array<{ url: string; title: string; snippet: string }>> {
   const results: Array<{ url: string; title: string; snippet: string }> = []
   
   try {
@@ -392,12 +392,12 @@ function extractAcademicResults(html: string): Array<{ url: string; title: strin
     let linkMatch
     const links: Array<{ url: string; title: string }> = []
     
-    while ((linkMatch = linkRegex.exec(html)) !== null) {
-      const url = linkMatch[1]
+    while ((linkMatch = linkRegex.exec(html)) !== null && links.length < 6) {
+      const url = await resolveGoogleResultUrl(linkMatch[1])
       const title = linkMatch[2]
       
       // Filter for academic domains and exclude non-academic sources
-      if (isAcademicSource(url)) {
+      if (url && isAcademicSource(url)) {
         links.push({ url, title })
       }
     }

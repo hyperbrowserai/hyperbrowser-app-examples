@@ -31,7 +31,7 @@ export async function generateQAPairs(
       const chunkNumber = i + batchIndex + 1;
       try {
         const response = await openai.chat.completions.create({
-          model: 'gpt-5-nano',
+          model: 'gpt-6-luna',
           messages: [
             {
               role: 'system',
@@ -67,7 +67,6 @@ Content: "${text}"`
             }
           ],
           response_format: { type: 'json_object' },
-          temperature: 0.3, // Lower temperature for more consistent, focused outputs
         });
 
         const content = response.choices[0]?.message?.content;
