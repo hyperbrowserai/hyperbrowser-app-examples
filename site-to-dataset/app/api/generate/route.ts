@@ -113,6 +113,7 @@ export async function POST(request: NextRequest) {
       
       // 2. Generate Q/A pairs
       const progressStep = 50 / allChunks.length; // Remaining 50% divided by chunks
+      let firstFailure: string | undefined;
       
       const qaPairsWithProgress = async (chunks: { text: string; sourceUrl: string }[]) => {
         const qaPairs: QAPair[] = [];
@@ -143,7 +144,6 @@ export async function POST(request: NextRequest) {
                 }
               ],
               response_format: { type: 'json_object' },
-              temperature: template.temperature,
             });
             
             const content = response.choices[0]?.message?.content;
@@ -164,10 +164,14 @@ export async function POST(request: NextRequest) {
                 
                 await log(`[GPT] Generated Q/A pair ${i + 1}/${chunks.length}`);
               } catch (error) {
+                firstFailure ??= `Error parsing response: ${error}`;
                 await log(`[GPT] Error parsing response for chunk ${i + 1}: ${error}`);
               }
+            } else {
+              firstFailure ??= 'Model returned an empty response';
             }
           } catch (error) {
+            firstFailure ??= `${error}`;
             await log(`[GPT] Error generating Q/A for chunk ${i + 1}: ${error}`);
           }
           
@@ -180,6 +184,15 @@ export async function POST(request: NextRequest) {
       };
       
       const qaPairs = await qaPairsWithProgress(allChunks);
+
+      if (qaPairs.length === 0) {
+        await updateProgress(100);
+        await safeWrite(JSON.stringify({
+          type: 'error',
+          message: `Q/A generation failed for all ${allChunks.length} chunks: ${firstFailure ?? 'unknown error'}`,
+        }) + '\n');
+        return;
+      }
       
       // Complete
       await updateProgress(100);
