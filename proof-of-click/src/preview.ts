@@ -1,4 +1,4 @@
-import type { Hyperbrowser } from "@hyperbrowser/sdk";
+import { HyperbrowserError, type Hyperbrowser } from "@hyperbrowser/sdk";
 
 type SandboxHandle = Awaited<ReturnType<Hyperbrowser["sandboxes"]["create"]>>;
 
@@ -30,8 +30,14 @@ function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
+// Setup commands are idempotent, so a request that fails with a retryable
+// network error is run once more.
 async function run(sandbox: SandboxHandle, command: string, opts: { cwd?: string; env?: Record<string, string>; timeoutMs?: number } = {}) {
-  const result = await sandbox.exec(command, { timeoutMs: 10 * 60_000, ...opts });
+  const exec = () => sandbox.exec(command, { timeoutMs: 10 * 60_000, ...opts });
+  const result = await exec().catch((err) => {
+    if (err instanceof HyperbrowserError && err.retryable) return exec();
+    throw err;
+  });
   if (result.exitCode !== 0) {
     const output = `${result.stdout}\n${result.stderr}`.trim().slice(-2000);
     throw new Error(`Command failed (exit ${result.exitCode}): ${command}\n${output}`);
@@ -52,6 +58,7 @@ export async function bootPreview(client: Hyperbrowser, opts: PreviewOptions, lo
     await run(
       sandbox,
       [
+        `rm -rf ${APP_DIR}`,
         `git init -q ${APP_DIR}`,
         `cd ${APP_DIR}`,
         `git remote add origin ${shellQuote(opts.repo)}`,
@@ -96,8 +103,8 @@ async function waitForPort(sandbox: SandboxHandle, port: number, timeoutSec: num
   const probe = `node -e "fetch('http://127.0.0.1:${port}/').then(() => process.exit(0), () => process.exit(1))"`;
   const deadline = Date.now() + timeoutSec * 1000;
   while (Date.now() < deadline) {
-    const result = await sandbox.exec(probe, { timeoutMs: 15_000 });
-    if (result.exitCode === 0) return;
+    const result = await sandbox.exec(probe, { timeoutMs: 15_000 }).catch(() => null);
+    if (result?.exitCode === 0) return;
     await new Promise((r) => setTimeout(r, 2000));
   }
   const tail = await sandbox.exec(`tail -n 40 ${LOG_FILE}`).catch(() => null);

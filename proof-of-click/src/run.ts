@@ -24,7 +24,7 @@ export interface ProofResult {
 }
 
 export async function runProofOfClick(apiKey: string, opts: ProofOptions, log: (msg: string) => void): Promise<ProofResult> {
-  const client = new Hyperbrowser({ apiKey });
+  const client = new Hyperbrowser({ apiKey, timeout: 60_000 });
   const preview = await bootPreview(client, opts, log);
   try {
     const agent = await runAgent(client, buildTask(preview.browserUrl, opts.task), opts, log);
