@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proof of Click demo</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        background: #f6f6f4;
+        color: #111;
+      }
+      main {
+        text-align: center;
+      }
+      button {
+        font-size: 1.1rem;
+        padding: 0.7rem 1.4rem;
+        border-radius: 8px;
+        border: 1px solid #111;
+        background: #111;
+        color: #fff;
+        cursor: pointer;
+      }
+      #status {
+        margin-top: 1rem;
+        min-height: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tiny Shop</h1>
+      <p>Cart: <strong id="count">0</strong> items</p>
+      <button id="add">Add to cart</button>
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

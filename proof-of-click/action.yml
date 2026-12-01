@@ -1,0 +1,104 @@
+name: Proof of Click
+description: Boot the PR branch in a Hyperbrowser sandbox, have a computer-use agent verify the change, and comment the verdict with a session recording.
+branding:
+  icon: mouse-pointer
+  color: gray-dark
+
+inputs:
+  hyperbrowser-api-key:
+    description: Hyperbrowser API key. Pass it from a secret.
+    required: true
+  github-token:
+    description: Token used to post the PR comment. Needs pull-requests write permission. Leave empty to skip commenting.
+    default: ${{ github.token }}
+  task:
+    description: What the agent should verify. Defaults to the PR title and body.
+    default: ""
+  working-directory:
+    description: App folder inside the repo.
+    default: ""
+  install-command:
+    description: Install command run inside the sandbox.
+    default: npm install
+  start-command:
+    description: Dev server command. PORT and HOST=0.0.0.0 are set for it.
+    default: npm run dev
+  port:
+    description: Port the dev server listens on.
+    default: "3000"
+  path:
+    description: Page the agent opens first.
+    default: /
+  boot-timeout:
+    description: Seconds to wait for the dev server to answer.
+    default: "300"
+  lifetime-minutes:
+    description: Sandbox lifetime in minutes.
+    default: "30"
+  llm:
+    description: Claude Computer Use model.
+    default: claude-sonnet-5-5
+  max-steps:
+    description: Agent step budget.
+    default: "25"
+  anthropic-api-key:
+    description: Optional Anthropic key to use instead of Hyperbrowser credits for model calls.
+    default: ""
+  clone-token:
+    description: Optional token to fetch a private repo. It is passed into the sandbox.
+    default: ""
+  keep-preview:
+    description: Leave the sandbox running after the verdict, until its lifetime ends.
+    default: "false"
+  fail-on:
+    description: Fail the job on "fail" (default), on "inconclusive" (fail or inconclusive), or "never".
+    default: fail
+
+outputs:
+  verdict:
+    description: pass, fail, or inconclusive
+    value: ${{ steps.run.outputs.verdict }}
+  reason:
+    description: The agent's short reason
+    value: ${{ steps.run.outputs.reason }}
+  video-url:
+    description: Signed MP4 recording URL
+    value: ${{ steps.run.outputs.video-url }}
+  recording-url:
+    description: Signed rrweb recording URL
+    value: ${{ steps.run.outputs.recording-url }}
+  session-url:
+    description: Hyperbrowser dashboard URL for the browser session
+    value: ${{ steps.run.outputs.session-url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install Proof of Click
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund && npm run build
+    - name: Run Proof of Click
+      id: run
+      shell: bash
+      run: node "${{ github.action_path }}/dist/action.js"
+      env:
+        POC_HYPERBROWSER_API_KEY: ${{ inputs.hyperbrowser-api-key }}
+        POC_GITHUB_TOKEN: ${{ inputs.github-token }}
+        POC_TASK: ${{ inputs.task }}
+        POC_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        POC_INSTALL_COMMAND: ${{ inputs.install-command }}
+        POC_START_COMMAND: ${{ inputs.start-command }}
+        POC_PORT: ${{ inputs.port }}
+        POC_PATH: ${{ inputs.path }}
+        POC_BOOT_TIMEOUT: ${{ inputs.boot-timeout }}
+        POC_LIFETIME_MINUTES: ${{ inputs.lifetime-minutes }}
+        POC_LLM: ${{ inputs.llm }}
+        POC_MAX_STEPS: ${{ inputs.max-steps }}
+        POC_ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        POC_CLONE_TOKEN: ${{ inputs.clone-token }}
+        POC_KEEP_PREVIEW: ${{ inputs.keep-preview }}
+        POC_FAIL_ON: ${{ inputs.fail-on }}

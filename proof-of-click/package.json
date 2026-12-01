@@ -1,0 +1,25 @@
+{
+  "name": "proof-of-click",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Recorded proof that a PR UI change works: Hyperbrowser sandbox preview + hosted computer-use agent.",
+  "bin": {
+    "proof-of-click": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "proof-of-click": "tsx src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@hyperbrowser/sdk": "^1.5.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
